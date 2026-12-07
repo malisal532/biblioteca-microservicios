@@ -1,0 +1,62 @@
+﻿services:
+  db-catalogo:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: 1234
+      POSTGRES_DB: catalogo_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - pg_catalogo_data:/var/lib/postgresql/data
+
+  db-prestamos:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: 1234
+      POSTGRES_DB: prestamos_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - pg_prestamos_data:/var/lib/postgresql/data
+
+  ms-catalogo:
+    build: ./ms-catalogo
+    environment:
+      DATABASE_URL: postgresql://admin:1234@db-catalogo:5432/catalogo_db
+    depends_on:
+      - db-catalogo
+    ports:
+      - "8001:8001"
+
+  ms-prestamos:
+    build: ./ms-prestamos
+    environment:
+      DATABASE_URL: postgresql://admin:1234@db-prestamos:5432/prestamos_db
+      CATALOGO_URL: http://ms-catalogo:8001/api/libros
+    depends_on:
+      - db-prestamos
+      - ms-catalogo
+    ports:
+      - "8002:8002"
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:5173"
+
+  gateway:
+    image: nginx:alpine
+    volumes:
+      - ./gateway/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - ms-catalogo
+      - ms-prestamos
+      - frontend
+    ports:
+      - "8080:80"
+
+volumes:
+  pg_catalogo_data:
+  pg_prestamos_data:
