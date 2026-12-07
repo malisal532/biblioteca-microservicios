@@ -1,4 +1,4 @@
-﻿import os
+import os
 import time
 import psycopg2
 from psycopg2.extras import RealDictCursor
@@ -18,11 +18,11 @@ app.add_middleware(
 DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://admin:1234@db-catalogo:5432/catalogo_db")
 
 def get_conn():
-    for _ in range(15):
+    for _ in range(30):
         try:
             return psycopg2.connect(DATABASE_URL, cursor_factory=RealDictCursor)
         except Exception:
-            time.sleep(1)
+            time.sleep(2)
     raise RuntimeError("No se pudo conectar a PostgreSQL catalogo_db")
 
 @app.on_event("startup")
